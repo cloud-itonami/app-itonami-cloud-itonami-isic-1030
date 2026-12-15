@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1030
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fruitvegetableprocessing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1030")
+  (:iri-base "https://itonami.cloud/ns/fruit-vegetable-processing#")
+
+  (class :fruit-vegetable-processing/ProcessingOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:fruit-vegetable-processing/DomainGovernedArtifact])
+    (:primary-key :fruit-vegetable-processing/operationId)
+    (:required [:fruit-vegetable-processing/operationId :fruit-vegetable-processing/operationType :fruit-vegetable-processing/scheduledStart :fruit-vegetable-processing/scheduledEnd :fruit-vegetable-processing/robotFleetId :fruit-vegetable-processing/isCompleted :fruit-vegetable-processing/throughputRate :fruit-vegetable-processing/batchId])
+    (:invariant "Every ProcessingOperation must pass through a GovernorGate before robot fleet assignment; the advisor LLM may draft but never directly execu")
+    (:meaning "governed-actor"))
+
+  (class :fruit-vegetable-processing/ColdChainRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:fruit-vegetable-processing/DomainGovernedArtifact])
+    (:primary-key :fruit-vegetable-processing/coldChainId)
+    (:required [:fruit-vegetable-processing/coldChainId :fruit-vegetable-processing/storageLocation :fruit-vegetable-processing/currentTemperatureCelsius :fruit-vegetable-processing/currentHumidityPercent :fruit-vegetable-processing/lastReadingTimestamp :fruit-vegetable-processing/isWithinRange :fruit-vegetable-processing/operationId])
+    (:invariant "ColdChainRecord readings must satisfy batch-temperature and storage-time range checks defined in fruitprocessing.registry; out-of-range read")
+    (:meaning "monitoring-actor"))
+
+  (class :fruit-vegetable-processing/FoodSafetyAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:fruit-vegetable-processing/DomainGovernedArtifact])
+    (:primary-key :fruit-vegetable-processing/assessmentId)
+    (:required [:fruit-vegetable-processing/assessmentId :fruit-vegetable-processing/assessmentType :fruit-vegetable-processing/riskScore :fruit-vegetable-processing/isApproved :fruit-vegetable-processing/assessedAt :fruit-vegetable-processing/notes :fruit-vegetable-processing/operationId])
+    (:invariant "FoodSafetyAssessment risk scores above 0.7 require mandatory GovernorGate approval and operator sign-off before any downstream processing pr")
+    (:meaning "governed-actor"))
+
+  (class :fruit-vegetable-processing/HarvestBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:fruit-vegetable-processing/DomainGovernedArtifact])
+    (:primary-key :fruit-vegetable-processing/batchId)
+    (:required [:fruit-vegetable-processing/batchId :fruit-vegetable-processing/originFarmId :fruit-vegetable-processing/harvestDate :fruit-vegetable-processing/quantityKilograms :fruit-vegetable-processing/variety :fruit-vegetable-processing/isTraceable])
+    (:invariant "HarvestBatch must maintain isTraceable=true throughout its lifecycle; any break in the harvest-to-shelf chain invalidates the batch for food")
+    (:meaning "traceability-actor"))
+
+  (class :fruit-vegetable-processing/GovernorGate
+    (:extends [:kotoba/Resource])
+    (:implements [:fruit-vegetable-processing/DomainGovernedArtifact])
+    (:primary-key :fruit-vegetable-processing/gateId)
+    (:required [:fruit-vegetable-processing/gateId :fruit-vegetable-processing/gateStatus :fruit-vegetable-processing/evaluatedAt :fruit-vegetable-processing/isRoboticsPremiseSatisfied :fruit-vegetable-processing/operatorSignOffId :fruit-vegetable-processing/assessmentId])
+    (:invariant "GovernorGate is independent of the advisor LLM and uses a keyword unique fleet-wide (:fruit-vegetable-processing-governor); no single actor")
+    (:meaning "governance-actor"))
+
+  (class :fruit-vegetable-processing/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fruit-vegetable-processing/DomainGovernedArtifact])
+    (:primary-key :fruit-vegetable-processing/ledgerEntryId)
+    (:required [:fruit-vegetable-processing/ledgerEntryId :fruit-vegetable-processing/actionType :fruit-vegetable-processing/recordedAt :fruit-vegetable-processing/actorIdentity :fruit-vegetable-processing/isImmutable :fruit-vegetable-processing/gateId])
+    (:invariant "AuditLedgerEntry is append-only and immutable; entries are never modified or deleted, ensuring a complete and tamper-evident governance trai")
+    (:meaning "audit-actor"))
+
+  (relation :fruit-vegetable-processing/operationColdChain
+    (:from :fruit-vegetable-processing/ProcessingOperation)
+    (:to :fruit-vegetable-processing/ColdChainRecord)
+    (:foreign-key :fruit-vegetable-processing/operationId))
+
+  (relation :fruit-vegetable-processing/operationSafetyAssessment
+    (:from :fruit-vegetable-processing/ProcessingOperation)
+    (:to :fruit-vegetable-processing/FoodSafetyAssessment)
+    (:foreign-key :fruit-vegetable-processing/operationId))
+
+  (relation :fruit-vegetable-processing/harvestBatchOperation
+    (:from :fruit-vegetable-processing/HarvestBatch)
+    (:to :fruit-vegetable-processing/ProcessingOperation)
+    (:foreign-key :fruit-vegetable-processing/batchId))
+
+  (relation :fruit-vegetable-processing/governorGateAudit
+    (:from :fruit-vegetable-processing/GovernorGate)
+    (:to :fruit-vegetable-processing/AuditLedgerEntry)
+    (:foreign-key :fruit-vegetable-processing/gateId))
+
+  (relation :fruit-vegetable-processing/safetyAssessmentGovernor
+    (:from :fruit-vegetable-processing/FoodSafetyAssessment)
+    (:to :fruit-vegetable-processing/GovernorGate)
+    (:foreign-key :fruit-vegetable-processing/assessmentId))
+
+  (action :fruit-vegetable-processing/schedule-processing-operation
+    (:target :fruit-vegetable-processing/ProcessingOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Drafts a new processing operation schedule via the advisor LLM, then routes it through the Governor gate for approval before robot fleet assignment."))
+
+  (action :fruit-vegetable-processing/approve-food-safety-assessment
+    (:target :fruit-vegetable-processing/FoodSafetyAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a food safety assessment for Governor review and records the approval or rejection decision in the audit ledger."))
+
+  (action :fruit-vegetable-processing/register-harvest-batch
+    (:target :fruit-vegetable-processing/HarvestBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new harvest batch with origin farm details, quantity, and variety, initiating traceability tracking."))
+
+  (action :fruit-vegetable-processing/update-cold-chain-reading
+    (:target :fruit-vegetable-processing/ColdChainRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingests a new sensor reading for a cold-chain segment and triggers range-check validation against food-safety thresholds."))
+
+  (action :fruit-vegetable-processing/record-governor-decision
+    (:target :fruit-vegetable-processing/GovernorGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs the outcome of a Governor gate evaluation, including operator sign-off and robotics premise verification."))
+
+)
