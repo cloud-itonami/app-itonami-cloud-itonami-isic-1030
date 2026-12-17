@@ -1,22 +1,16 @@
-export {
-  approveFoodSafetyAssessment,
-  recordGovernorDecision,
-  registerHarvestBatch,
-  scheduleProcessingOperation,
-  updateColdChainReading,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  ColdChainRecord,
-  FoodSafetyAssessment,
-  GovernorGate,
-  HarvestBatch,
-  ProcessingOperation,
+  RepositoryAnchor,
+  Isic1030ConceptNode,
+  Isic1030CrosswalkEdge,
+  Isic1030Receipt,
+  Isic1030SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

@@ -8,13 +8,19 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace updateColdChainReading {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    coldChainId: {
-      displayName: 'ColdChainId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,17 +29,11 @@ export namespace updateColdChainReading {
       nullable: false;
       type: 'timestamp';
     };
-    currentHumidityPercent: {
-      displayName: 'CurrentHumidityPercent';
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
       multiplicity: false;
       nullable: false;
-      type: 'double';
-    };
-    currentTemperatureCelsius: {
-      displayName: 'CurrentTemperatureCelsius';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,26 +53,32 @@ export namespace updateColdChainReading {
       nullable: false;
       type: 'string';
     };
-    isWithinRange: {
-      displayName: 'IsWithinRange';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'string';
     };
-    lastReadingTimestamp: {
-      displayName: 'LastReadingTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    operationId: {
-      displayName: 'OperationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    storageLocation: {
-      displayName: 'StorageLocation';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,16 +98,16 @@ export namespace updateColdChainReading {
   };
 
   /**
-   * Ingests a new sensor reading for a cold-chain segment and triggers range-check validation against food-safety thresholds.
+   * Record a verified crosswalk edge from ISIC-1030.
    */
   export interface Params {
-    readonly coldChainId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currentHumidityPercent: ActionParam.PrimitiveType<'double'>;
-
-    readonly currentTemperatureCelsius: ActionParam.PrimitiveType<'double'>;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,13 +115,15 @@ export namespace updateColdChainReading {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isWithinRange?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastReadingTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly operationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageLocation: ActionParam.PrimitiveType<'string'>;
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace updateColdChainReading {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingests a new sensor reading for a cold-chain segment and triggers range-check validation against food-safety thresholds.
+     * Record a verified crosswalk edge from ISIC-1030.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: updateColdChainReading.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<updateColdChainReading.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Ingests a new sensor reading for a cold-chain segment and triggers range-check validation against food-safety thresholds.
+ * Record a verified crosswalk edge from ISIC-1030.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} coldChainId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} currentHumidityPercent
- * @param {ActionParam.PrimitiveType<"double">} currentTemperatureCelsius
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isWithinRange]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastReadingTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} [operationId]
- * @param {ActionParam.PrimitiveType<"string">} storageLocation
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface updateColdChainReading extends ActionDefinition<updateColdChainReading.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'updateColdChainReading';
-    description: 'Ingests a new sensor reading for a cold-chain segment and triggers range-check validation against food-safety thresholds.';
-    displayName: 'Update Cold-Chain Reading';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISIC-1030.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      ColdChainRecord: {
+      Isic1030CrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: updateColdChainReading.ParamsDefinition;
-    rid: 'ri.action.update-cold-chain-reading';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'update-cold-chain-reading';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: updateColdChainReading.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'updateColdChainReading';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'update-cold-chain-reading';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const updateColdChainReading: updateColdChainReading = {
-  apiName: 'updateColdChainReading',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'update-cold-chain-reading',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };

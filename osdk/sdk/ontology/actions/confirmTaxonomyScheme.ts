@@ -8,23 +8,23 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace approveFoodSafetyAssessment {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assessedAt: {
-      displayName: 'AssessedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    assessmentId: {
-      displayName: 'AssessmentId';
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    assessmentType: {
-      displayName: 'AssessmentType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,29 +53,35 @@ export namespace approveFoodSafetyAssessment {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    notes: {
-      displayName: 'Notes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    operationId: {
-      displayName: 'OperationId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    riskScore: {
-      displayName: 'RiskScore';
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +98,14 @@ export namespace approveFoodSafetyAssessment {
   };
 
   /**
-   * Submits a food safety assessment for Governor review and records the approval or rejection decision in the audit ledger.
+   * Confirm ISIC-1030 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
-    readonly assessedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
 
-    readonly assessmentId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly assessmentType: ActionParam.PrimitiveType<'string'>;
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +115,15 @@ export namespace approveFoodSafetyAssessment {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly notes?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly operationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly riskScore: ActionParam.PrimitiveType<'double'>;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace approveFoodSafetyAssessment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submits a food safety assessment for Governor review and records the approval or rejection decision in the audit ledger.
+     * Confirm ISIC-1030 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: approveFoodSafetyAssessment.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<approveFoodSafetyAssessment.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Submits a food safety assessment for Governor review and records the approval or rejection decision in the audit ledger.
+ * Confirm ISIC-1030 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [assessedAt]
- * @param {ActionParam.PrimitiveType<"string">} assessmentId
- * @param {ActionParam.PrimitiveType<"string">} assessmentType
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isApproved
- * @param {ActionParam.PrimitiveType<"string">} [notes]
- * @param {ActionParam.PrimitiveType<"string">} [operationId]
- * @param {ActionParam.PrimitiveType<"double">} riskScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface approveFoodSafetyAssessment extends ActionDefinition<approveFoodSafetyAssessment.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'approveFoodSafetyAssessment';
-    description: 'Submits a food safety assessment for Governor review and records the approval or rejection decision in the audit ledger.';
-    displayName: 'Approve Food Safety Assessment';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISIC-1030 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      FoodSafetyAssessment: {
+      Isic1030SchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: approveFoodSafetyAssessment.ParamsDefinition;
-    rid: 'ri.action.approve-food-safety-assessment';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'approve-food-safety-assessment';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: approveFoodSafetyAssessment.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'approveFoodSafetyAssessment';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'approve-food-safety-assessment';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const approveFoodSafetyAssessment: approveFoodSafetyAssessment = {
-  apiName: 'approveFoodSafetyAssessment',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'approve-food-safety-assessment',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };

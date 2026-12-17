@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,295 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objProcessingOperation = defineObject({
-  apiName: "ProcessingOperation",
-  displayName: "Processing Operation",
-  pluralDisplayName: "Processing Operations",
-  description: "A discrete processing step (sorting, washing, chilling, packing) executed by robots under safety classes, governed by the Fruit & Vegetable Processing Governor.",
-  primaryKeyPropertyApiName: "operationId",
-  titlePropertyApiName: "operationId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsic1030SchemeEntry = defineObject({
+  apiName: "Isic1030SchemeEntry",
+  displayName: "ISIC-1030 Scheme Entry",
+  pluralDisplayName: "ISIC-1030 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-1030).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    operationId: str(),
-    operationType: str(),
-    scheduledStart: ts(),
-    scheduledEnd: ts(),
-    robotFleetId: str(),
-    isCompleted: bool(),
-    throughputRate: dbl(),
-    batchId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objColdChainRecord = defineObject({
-  apiName: "ColdChainRecord",
-  displayName: "Cold-Chain Record",
-  pluralDisplayName: "Cold-Chain Records",
-  description: "Temperature and humidity monitoring record for a cold-storage or transport segment, enforcing batch-temperature and storage-time range checks.",
-  primaryKeyPropertyApiName: "coldChainId",
-  titlePropertyApiName: "coldChainId",
+export const objIsic1030ConceptNode = defineObject({
+  apiName: "Isic1030ConceptNode",
+  displayName: "ISIC-1030 Concept Node",
+  pluralDisplayName: "ISIC-1030 Concept Nodes",
+  description: "Deterministic classification node implementing oac.SangyoKeizaiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    coldChainId: str(),
-    storageLocation: str(),
-    currentTemperatureCelsius: dbl(),
-    currentHumidityPercent: dbl(),
-    lastReadingTimestamp: ts(),
-    isWithinRange: bool(),
-    operationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objFoodSafetyAssessment = defineObject({
-  apiName: "FoodSafetyAssessment",
-  displayName: "Food Safety Assessment",
-  pluralDisplayName: "Food Safety Assessments",
-  description: "Pest residue, spoilage, and sanitation evaluation record produced by the advisor LLM and gated by the independent Governor.",
-  primaryKeyPropertyApiName: "assessmentId",
-  titlePropertyApiName: "assessmentId",
+export const objIsic1030CrosswalkEdge = defineObject({
+  apiName: "Isic1030CrosswalkEdge",
+  displayName: "ISIC-1030 Crosswalk Edge",
+  pluralDisplayName: "ISIC-1030 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISIC-1030 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    assessmentId: str(),
-    assessmentType: str(),
-    riskScore: dbl(),
-    isApproved: bool(),
-    assessedAt: ts(),
-    notes: str(),
-    operationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objHarvestBatch = defineObject({
-  apiName: "HarvestBatch",
-  displayName: "Harvest Batch",
-  pluralDisplayName: "Harvest Batchs",
-  description: "A batch of harvested fruit or vegetables tracked from farm origin through processing to shelf placement for traceability.",
-  primaryKeyPropertyApiName: "batchId",
-  titlePropertyApiName: "batchId",
+export const objIsic1030Receipt = defineObject({
+  apiName: "Isic1030Receipt",
+  displayName: "ISIC-1030 Yataverse Receipt",
+  pluralDisplayName: "ISIC-1030 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISIC-1030.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    batchId: str(),
-    originFarmId: str(),
-    harvestDate: ts(),
-    quantityKilograms: dbl(),
-    variety: str(),
-    isTraceable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGovernorGate = defineObject({
-  apiName: "GovernorGate",
-  displayName: "Governor Gate",
-  pluralDisplayName: "Governor Gates",
-  description: "An independent governance checkpoint that gates every proposed action before execution, implementing the fleet-standard advisor-governor separation pattern.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    gateId: str(),
-    gateStatus: str(),
-    evaluatedAt: ts(),
-    isRoboticsPremiseSatisfied: bool(),
-    operatorSignOffId: str(),
-    assessmentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An append-only immutable record in the audit ledger capturing every governed action, assessment, and state transition.",
-  primaryKeyPropertyApiName: "ledgerEntryId",
-  titlePropertyApiName: "ledgerEntryId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    ledgerEntryId: str(),
-    actionType: str(),
-    recordedAt: ts(),
-    actorIdentity: str(),
-    isImmutable: bool(),
-    gateId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkOperationColdChain = defineLink({
-  apiName: "operationColdChain",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objProcessingOperation,
+    object: objIsic1030SchemeEntry,
     metadata: {
-      apiName: "coldChainRecords",
-      displayName: "coldChainRecords",
-      pluralDisplayName: "coldChainRecords",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objColdChainRecord,
+    object: objIsic1030ConceptNode,
     metadata: {
-      apiName: "operation",
-      displayName: "operation",
-      pluralDisplayName: "operation",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "operationId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkOperationSafetyAssessment = defineLink({
-  apiName: "operationSafetyAssessment",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objProcessingOperation,
+    object: objIsic1030ConceptNode,
     metadata: {
-      apiName: "safetyAssessments",
-      displayName: "safetyAssessments",
-      pluralDisplayName: "safetyAssessments",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFoodSafetyAssessment,
+    object: objIsic1030CrosswalkEdge,
     metadata: {
-      apiName: "operation",
-      displayName: "operation",
-      pluralDisplayName: "operation",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "operationId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkHarvestBatchOperation = defineLink({
-  apiName: "harvestBatchOperation",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objHarvestBatch,
+    object: objIsic1030SchemeEntry,
     metadata: {
-      apiName: "processingOperations",
-      displayName: "processingOperations",
-      pluralDisplayName: "processingOperations",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProcessingOperation,
+    object: objIsic1030Receipt,
     metadata: {
-      apiName: "harvestBatch",
-      displayName: "harvestBatch",
-      pluralDisplayName: "harvestBatch",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "batchId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkGovernorGateAudit = defineLink({
-  apiName: "governorGateAudit",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isic1030ToRepositoryAnchor",
   one: {
-    object: objGovernorGate,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "auditLedgerEntries",
-      displayName: "auditLedgerEntries",
-      pluralDisplayName: "auditLedgerEntries",
+      apiName: "isic1030GovernedRecords",
+      displayName: "isic1030GovernedRecords",
+      pluralDisplayName: "isic1030GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditLedgerEntry,
+    object: objIsic1030SchemeEntry,
     metadata: {
-      apiName: "governorGate",
-      displayName: "governorGate",
-      pluralDisplayName: "governorGate",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "gateId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkSafetyAssessmentGovernor = defineLink({
-  apiName: "safetyAssessmentGovernor",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isic1030ToCanonicalParent",
   one: {
-    object: objFoodSafetyAssessment,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "governorGates",
-      displayName: "governorGates",
-      pluralDisplayName: "governorGates",
+      apiName: "isic1030SchemeItems",
+      displayName: "isic1030SchemeItems",
+      pluralDisplayName: "isic1030SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernorGate,
+    object: objIsic1030SchemeEntry,
     metadata: {
-      apiName: "safetyAssessment",
-      displayName: "safetyAssessment",
-      pluralDisplayName: "safetyAssessment",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "assessmentId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionScheduleProcessingOperation = defineCreateObjectAction({
-  objectType: objProcessingOperation,
-  apiName: "schedule-processing-operation",
-  displayName: "Schedule Processing Operation",
-  description: "Drafts a new processing operation schedule via the advisor LLM, then routes it through the Governor gate for approval before robot fleet assignment.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsic1030SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISIC-1030 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    operationId: reqStr(),
-    operationType: reqStr(),
-    scheduledStart: reqTs(),
-    scheduledEnd: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -326,17 +363,17 @@ export const actionScheduleProcessingOperation = defineCreateObjectAction({
   },
 });
 
-export const actionApproveFoodSafetyAssessment = defineCreateObjectAction({
-  objectType: objFoodSafetyAssessment,
-  apiName: "approve-food-safety-assessment",
-  displayName: "Approve Food Safety Assessment",
-  description: "Submits a food safety assessment for Governor review and records the approval or rejection decision in the audit ledger.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsic1030ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISIC-1030 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    assessmentId: reqStr(),
-    assessmentType: reqStr(),
-    riskScore: reqDbl(),
-    isApproved: reqBool(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -345,55 +382,17 @@ export const actionApproveFoodSafetyAssessment = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterHarvestBatch = defineCreateObjectAction({
-  objectType: objHarvestBatch,
-  apiName: "register-harvest-batch",
-  displayName: "Register Harvest Batch",
-  description: "Registers a new harvest batch with origin farm details, quantity, and variety, initiating traceability tracking.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsic1030CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISIC-1030.",
   status: "active",
   parameterConfiguration: {
-    batchId: reqStr(),
-    originFarmId: reqStr(),
-    harvestDate: reqTs(),
-    quantityKilograms: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateColdChainReading = defineCreateObjectAction({
-  objectType: objColdChainRecord,
-  apiName: "update-cold-chain-reading",
-  displayName: "Update Cold-Chain Reading",
-  description: "Ingests a new sensor reading for a cold-chain segment and triggers range-check validation against food-safety thresholds.",
-  status: "active",
-  parameterConfiguration: {
-    coldChainId: reqStr(),
-    storageLocation: reqStr(),
-    currentTemperatureCelsius: reqDbl(),
-    currentHumidityPercent: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordGovernorDecision = defineCreateObjectAction({
-  objectType: objGovernorGate,
-  apiName: "record-governor-decision",
-  displayName: "Record Governor Decision",
-  description: "Logs the outcome of a Governor gate evaluation, including operator sign-off and robotics premise verification.",
-  status: "active",
-  parameterConfiguration: {
-    gateId: reqStr(),
-    gateStatus: reqStr(),
-    evaluatedAt: reqTs(),
-    isRoboticsPremiseSatisfied: reqBool(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

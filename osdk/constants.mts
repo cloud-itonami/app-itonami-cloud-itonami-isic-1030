@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-1030" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-103-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.fruitvegetableprocessing" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic1030" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic1030" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Fruit & Vegetable Processing Ontology" as const;
-export const ONTOLOGY_SUMMARY = "ISIC 1030 domain ontology covering fruit and vegetable processing operations, cold-chain monitoring, food-safety governance, and harvest-to-shelf traceability for the cloud-itonami community food-manu" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/fruit-vegetable-processing-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-1030 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-1030: cloud-itonami-isic-1030" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic1030ToRepositoryAnchor",
+    "fromObject": "Isic1030SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic1030ToCanonicalParent",
+    "fromObject": "Isic1030SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 8 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-1030-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProcessingOperation": "operationId",
-  "ColdChainRecord": "coldChainId",
-  "FoodSafetyAssessment": "assessmentId",
-  "HarvestBatch": "batchId",
-  "GovernorGate": "gateId",
-  "AuditLedgerEntry": "ledgerEntryId"
+  "Isic1030SchemeEntry": "schemeEntryId",
+  "Isic1030ConceptNode": "conceptNodeId",
+  "Isic1030CrosswalkEdge": "crosswalkEdgeId",
+  "Isic1030Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "schedule-processing-operation": {
-    "objectType": "ProcessingOperation",
-    "primaryKey": "operationId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic1030SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "approve-food-safety-assessment": {
-    "objectType": "FoodSafetyAssessment",
-    "primaryKey": "assessmentId"
+  "register-concept-node": {
+    "objectType": "Isic1030ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "register-harvest-batch": {
-    "objectType": "HarvestBatch",
-    "primaryKey": "batchId"
-  },
-  "update-cold-chain-reading": {
-    "objectType": "ColdChainRecord",
-    "primaryKey": "coldChainId"
-  },
-  "record-governor-decision": {
-    "objectType": "GovernorGate",
-    "primaryKey": "gateId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic1030CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

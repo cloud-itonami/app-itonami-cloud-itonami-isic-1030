@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcessingOperation } from './ProcessingOperation.js';
-import type { GovernorGate } from './GovernorGate.js';
+import type { Isic1030ConceptNode } from './Isic1030ConceptNode.js';
+import type { Isic1030Receipt } from './Isic1030Receipt.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { BunruiTaikeiScheme } from './BunruiTaikeiScheme.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,46 +18,49 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FoodSafetyAssessment {
+export namespace Isic1030SchemeEntry {
   export type PropertyKeys =
-    | 'assessedAt'
-    | 'assessmentId'
-    | 'assessmentType'
+    | 'canonicalParentScheme'
+    | 'canonicalTargetId'
+    | 'codebookDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'notes'
-    | 'operationId'
-    | 'riskScore'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionLabel'
+    | 'schemeCode'
+    | 'schemeEntryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governorGates: GovernorGate.ObjectSet;
-    readonly operation: $SingleLinkAccessor<ProcessingOperation>;
+    readonly canonicalScheme: $SingleLinkAccessor<BunruiTaikeiScheme>;
+    readonly conceptNodes: Isic1030ConceptNode.ObjectSet;
+    readonly persistenceReceipts: Isic1030Receipt.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssessedAt'
+     *   display name: 'CanonicalParentScheme'
      */
-    readonly assessedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalParentScheme: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentType'
+     *   display name: 'CodebookDigest'
      */
-    readonly assessmentType: $PropType['string'] | undefined;
+    readonly codebookDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +88,33 @@ export namespace FoodSafetyAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Notes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly notes: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationId'
+     *   display name: 'RevisionLabel'
      */
-    readonly operationId: $PropType['string'] | undefined;
+    readonly revisionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskScore'
+     *   display name: 'SchemeCode'
      */
-    readonly riskScore: $PropType['double'] | undefined;
+    readonly schemeCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -119,35 +130,35 @@ export namespace FoodSafetyAssessment {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FoodSafetyAssessment, FoodSafetyAssessment.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1030SchemeEntry, Isic1030SchemeEntry.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FoodSafetyAssessment.Props = keyof FoodSafetyAssessment.Props,
-  > = $Osdk.Instance<FoodSafetyAssessment, OPTIONS, K>;
+    K extends keyof Isic1030SchemeEntry.Props = keyof Isic1030SchemeEntry.Props,
+  > = $Osdk.Instance<Isic1030SchemeEntry, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FoodSafetyAssessment.Props = keyof FoodSafetyAssessment.Props,
+    K extends keyof Isic1030SchemeEntry.Props = keyof Isic1030SchemeEntry.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FoodSafetyAssessment extends $ObjectTypeDefinition {
+export interface Isic1030SchemeEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FoodSafetyAssessment';
-  primaryKeyApiName: 'assessmentId';
+  apiName: 'Isic1030SchemeEntry';
+  primaryKeyApiName: 'schemeEntryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FoodSafetyAssessment.ObjectSet;
-    props: FoodSafetyAssessment.Props;
-    linksType: FoodSafetyAssessment.Links;
-    strictProps: FoodSafetyAssessment.StrictProps;
-    requiredProps: 'assessmentId';
-    apiName: 'FoodSafetyAssessment';
-    description: 'Pest residue, spoilage, and sanitation evaluation record produced by the advisor LLM and gated by the independent Governor.';
-    displayName: 'Food Safety Assessment';
+    objectSet: Isic1030SchemeEntry.ObjectSet;
+    props: Isic1030SchemeEntry.Props;
+    linksType: Isic1030SchemeEntry.Links;
+    strictProps: Isic1030SchemeEntry.StrictProps;
+    requiredProps: 'schemeEntryId';
+    apiName: 'Isic1030SchemeEntry';
+    description: 'Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-1030).';
+    displayName: 'ISIC-1030 Scheme Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,37 +166,39 @@ export interface FoodSafetyAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governorGates: $ObjectMetadata.Link<GovernorGate, true>;
-      operation: $ObjectMetadata.Link<ProcessingOperation, false>;
+      canonicalScheme: $ObjectMetadata.Link<BunruiTaikeiScheme, false>;
+      conceptNodes: $ObjectMetadata.Link<Isic1030ConceptNode, true>;
+      persistenceReceipts: $ObjectMetadata.Link<Isic1030Receipt, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'assessmentId';
+    primaryKeyApiName: 'schemeEntryId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssessedAt'
+       *   display name: 'CanonicalParentScheme'
        */
-      assessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalParentScheme: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentId'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentType'
+       *   display name: 'CodebookDigest'
        */
-      assessmentType: $PropertyDef<'string', 'nullable', 'single'>;
+      codebookDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +226,33 @@ export interface FoodSafetyAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Notes'
+       *   display name: 'RepositoryAnchorId'
        */
-      notes: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationId'
+       *   display name: 'RevisionLabel'
        */
-      operationId: $PropertyDef<'string', 'nullable', 'single'>;
+      revisionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskScore'
+       *   display name: 'SchemeCode'
        */
-      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      schemeCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +266,21 @@ export interface FoodSafetyAssessment extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.FoodSafetyAssessment';
+    rid: 'ri.Isic1030SchemeEntry';
     status: 'ACTIVE';
-    titleProperty: 'assessmentId';
+    titleProperty: 'schemeEntryId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FoodSafetyAssessment = {
+export const Isic1030SchemeEntry = {
   type: 'object',
-  apiName: 'FoodSafetyAssessment',
+  apiName: 'Isic1030SchemeEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'assessmentId',
+  primaryKeyApiName: 'schemeEntryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FoodSafetyAssessment',
+    rid: 'ri.Isic1030SchemeEntry',
   },
-} satisfies FoodSafetyAssessment & { internalDoNotUseMetadata: { rid: string } } as FoodSafetyAssessment;
+} satisfies Isic1030SchemeEntry & { internalDoNotUseMetadata: { rid: string } } as Isic1030SchemeEntry;
