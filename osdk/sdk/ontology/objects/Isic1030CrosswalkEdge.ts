@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcessingOperation } from './ProcessingOperation.js';
+import type { Isic1030ConceptNode } from './Isic1030ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ColdChainRecord {
+export namespace Isic1030CrosswalkEdge {
   export type PropertyKeys =
-    | 'coldChainId'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'currentHumidityPercent'
-    | 'currentTemperatureCelsius'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isWithinRange'
-    | 'lastReadingTimestamp'
-    | 'operationId'
-    | 'storageLocation'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly operation: $SingleLinkAccessor<ProcessingOperation>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic1030ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ColdChainId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coldChainId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +58,9 @@ export namespace ColdChainRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentHumidityPercent'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly currentHumidityPercent: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CurrentTemperatureCelsius'
-     */
-    readonly currentTemperatureCelsius: $PropType['double'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,27 +82,33 @@ export namespace ColdChainRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsWithinRange'
+     *   display name: 'MappingRelation'
      */
-    readonly isWithinRange: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastReadingTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastReadingTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly operationId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageLocation'
+     *   display name: 'TargetConceptCode'
      */
-    readonly storageLocation: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,35 +124,35 @@ export namespace ColdChainRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ColdChainRecord, ColdChainRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1030CrosswalkEdge, Isic1030CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ColdChainRecord.Props = keyof ColdChainRecord.Props,
-  > = $Osdk.Instance<ColdChainRecord, OPTIONS, K>;
+    K extends keyof Isic1030CrosswalkEdge.Props = keyof Isic1030CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic1030CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ColdChainRecord.Props = keyof ColdChainRecord.Props,
+    K extends keyof Isic1030CrosswalkEdge.Props = keyof Isic1030CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ColdChainRecord extends $ObjectTypeDefinition {
+export interface Isic1030CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ColdChainRecord';
-  primaryKeyApiName: 'coldChainId';
+  apiName: 'Isic1030CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ColdChainRecord.ObjectSet;
-    props: ColdChainRecord.Props;
-    linksType: ColdChainRecord.Links;
-    strictProps: ColdChainRecord.StrictProps;
-    requiredProps: 'coldChainId';
-    apiName: 'ColdChainRecord';
-    description: 'Temperature and humidity monitoring record for a cold-storage or transport segment, enforcing batch-temperature and storage-time range checks.';
-    displayName: 'Cold-Chain Record';
+    objectSet: Isic1030CrosswalkEdge.ObjectSet;
+    props: Isic1030CrosswalkEdge.Props;
+    linksType: Isic1030CrosswalkEdge.Links;
+    strictProps: Isic1030CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic1030CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-1030 concepts to external registries.';
+    displayName: 'ISIC-1030 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,30 @@ export interface ColdChainRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operation: $ObjectMetadata.Link<ProcessingOperation, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic1030ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'coldChainId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ColdChainId'
+       *   display name: 'CanonicalTargetId'
        */
-      coldChainId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +193,9 @@ export interface ColdChainRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentHumidityPercent'
+       *   display name: 'CrosswalkEdgeId'
        */
-      currentHumidityPercent: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CurrentTemperatureCelsius'
-       */
-      currentTemperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +217,33 @@ export interface ColdChainRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsWithinRange'
+       *   display name: 'MappingRelation'
        */
-      isWithinRange: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastReadingTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastReadingTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationId'
+       *   display name: 'RepositoryAnchorId'
        */
-      operationId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageLocation'
+       *   display name: 'TargetConceptCode'
        */
-      storageLocation: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +257,21 @@ export interface ColdChainRecord extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ColdChainRecord';
+    rid: 'ri.Isic1030CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'coldChainId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ColdChainRecord = {
+export const Isic1030CrosswalkEdge = {
   type: 'object',
-  apiName: 'ColdChainRecord',
+  apiName: 'Isic1030CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'coldChainId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ColdChainRecord',
+    rid: 'ri.Isic1030CrosswalkEdge',
   },
-} satisfies ColdChainRecord & { internalDoNotUseMetadata: { rid: string } } as ColdChainRecord;
+} satisfies Isic1030CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic1030CrosswalkEdge;

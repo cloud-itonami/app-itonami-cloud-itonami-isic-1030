@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcessingOperation } from './ProcessingOperation.js';
+import type { Isic1030SchemeEntry } from './Isic1030SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace HarvestBatch {
+export namespace Isic1030Receipt {
   export type PropertyKeys =
-    | 'batchId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'harvestDate'
-    | 'isTraceable'
-    | 'originFarmId'
-    | 'quantityKilograms'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'variety';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly processingOperations: ProcessingOperation.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic1030SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +70,39 @@ export namespace HarvestBatch {
     /**
      *   property status: active
      *
-     *   display name: 'HarvestDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly harvestDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsTraceable'
+     *   display name: 'ReceiptId'
      */
-    readonly isTraceable: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'OriginFarmId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly originFarmId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityKilograms'
+     *   display name: 'RootCid'
      */
-    readonly quantityKilograms: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,41 +118,41 @@ export namespace HarvestBatch {
     /**
      *   property status: active
      *
-     *   display name: 'Variety'
+     *   display name: 'VerifiedAt'
      */
-    readonly variety: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<HarvestBatch, HarvestBatch.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1030Receipt, Isic1030Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof HarvestBatch.Props = keyof HarvestBatch.Props,
-  > = $Osdk.Instance<HarvestBatch, OPTIONS, K>;
+    K extends keyof Isic1030Receipt.Props = keyof Isic1030Receipt.Props,
+  > = $Osdk.Instance<Isic1030Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof HarvestBatch.Props = keyof HarvestBatch.Props,
+    K extends keyof Isic1030Receipt.Props = keyof Isic1030Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface HarvestBatch extends $ObjectTypeDefinition {
+export interface Isic1030Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'HarvestBatch';
-  primaryKeyApiName: 'batchId';
+  apiName: 'Isic1030Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: HarvestBatch.ObjectSet;
-    props: HarvestBatch.Props;
-    linksType: HarvestBatch.Links;
-    strictProps: HarvestBatch.StrictProps;
-    requiredProps: 'batchId';
-    apiName: 'HarvestBatch';
-    description: 'A batch of harvested fruit or vegetables tracked from farm origin through processing to shelf placement for traceability.';
-    displayName: 'Harvest Batch';
+    objectSet: Isic1030Receipt.ObjectSet;
+    props: Isic1030Receipt.Props;
+    linksType: Isic1030Receipt.Links;
+    strictProps: Isic1030Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic1030Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-1030.';
+    displayName: 'ISIC-1030 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface HarvestBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processingOperations: $ObjectMetadata.Link<ProcessingOperation, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic1030SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'batchId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +205,39 @@ export interface HarvestBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HarvestDate'
+       *   display name: 'OntologyVerificationState'
        */
-      harvestDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsTraceable'
+       *   display name: 'ReceiptId'
        */
-      isTraceable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OriginFarmId'
+       *   display name: 'RepositoryAnchorId'
        */
-      originFarmId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityKilograms'
+       *   display name: 'RootCid'
        */
-      quantityKilograms: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,25 +253,25 @@ export interface HarvestBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Variety'
+       *   display name: 'VerifiedAt'
        */
-      variety: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.HarvestBatch';
+    rid: 'ri.Isic1030Receipt';
     status: 'ACTIVE';
-    titleProperty: 'batchId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const HarvestBatch = {
+export const Isic1030Receipt = {
   type: 'object',
-  apiName: 'HarvestBatch',
+  apiName: 'Isic1030Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'batchId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.HarvestBatch',
+    rid: 'ri.Isic1030Receipt',
   },
-} satisfies HarvestBatch & { internalDoNotUseMetadata: { rid: string } } as HarvestBatch;
+} satisfies Isic1030Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic1030Receipt;
